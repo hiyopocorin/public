@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT シラバス作成ヒアリングフォーム</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo:     #3B4FA8;
+    --indigo-mid: #5C6FC4;
+    --indigo-light: #E8EDF8;
+    --teal:       #2E7D8C;
+    --teal-light: #E0F2F4;
+    --amber:      #B45309;
+    --amber-light:#FFF3CD;
+    --green:      #1B6B3A;
+    --green-light:#E6F4EC;
+    --red:        #9B2335;
+    --gray:       #555;
+    --gray-light: #F4F5F8;
+    --border:     #D8DCE8;
+    --text:       #1A1A2E;
+    --white:      #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: #EEF1F8;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ヘッダー */
+  header {
+    background: var(--indigo);
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -20px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 900;
+    color: white;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.78);
+    line-height: 1.8;
+  }
+
+  /* 進捗バー */
+  .progress-bar {
+    background: white;
+    padding: 14px 24px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .prog-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+    cursor: pointer;
+  }
+  .prog-step.active { opacity: 1; }
+  .prog-step.done { opacity: 0.7; }
+  .prog-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--indigo-light);
+    color: var(--indigo);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .prog-step.active .prog-num { background: var(--indigo); color: white; }
+  .prog-step.done .prog-num { background: var(--teal); color: white; }
+  .prog-label { font-size: 12px; font-weight: 500; color: var(--gray); }
+  .prog-step.active .prog-label { color: var(--indigo); font-weight: 700; }
+  .prog-sep { color: var(--border); font-size: 12px; flex-shrink: 0; }
+
+  /* メインコンテンツ */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+
+  /* セクション */
+  .section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--indigo);
+    color: white;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 18px; font-weight: 900; color: var(--indigo); }
+  .section-desc { font-size: 13px; color: var(--gray); margin-top: 2px; }
+
+  /* カード */
+  .card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  /* フォーム要素 */
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  label .required {
+    color: var(--red);
+    margin-left: 4px;
+    font-size: 12px;
+  }
+  label .hint {
+    font-weight: 400;
+    color: var(--gray);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px rgba(59,79,168,0.12);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.8; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  /* ラジオ・チェックボックス */
+  .radio-group, .check-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .radio-group.inline, .check-group.inline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .radio-item, .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .radio-item input, .check-item input { display: none; }
+  .radio-box, .check-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .check-box { border-radius: 5px; }
+  .radio-item input:checked + .radio-box { border-color: var(--indigo); background: var(--indigo); }
+  .radio-item input:checked + .radio-box::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: white; }
+  .check-item input:checked + .check-box { border-color: var(--indigo); background: var(--indigo); }
+  .check-item input:checked + .check-box::after { content: '✓'; color: white; font-size: 12px; font-weight: 700; }
+  .radio-label, .check-label { font-size: 15px; }
+
+  /* 曜日選択 */
+  .day-picker {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .day-btn {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: white;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .day-btn.selected { border-color: var(--indigo); background: var(--indigo); color: white; }
+
+  /* 繰り返し設定カード */
+  .schedule-entry {
+    background: var(--gray-light);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--border);
+    position: relative;
+  }
+  .schedule-entry .entry-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--indigo);
+    margin-bottom: 12px;
+  }
+  .remove-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: #ddd;
+    color: #666;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .remove-btn:hover { background: #f5a0a0; color: var(--red); }
+
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 2px dashed var(--indigo-mid);
+    border-radius: 8px;
+    background: var(--indigo-light);
+    color: var(--indigo);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .add-btn:hover { background: #D0D8F0; }
+
+  /* 例外期間 */
+  .exception-entry {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  /* ナビゲーションボタン */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: space-between;
+  }
+  .btn-back {
+    padding: 12px 24px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    color: var(--gray);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--gray); }
+  .btn-next {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 10px;
+    background: var(--indigo);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+  .btn-next:hover { background: #2E3E8A; }
+  .btn-generate {
+    padding: 14px 36px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal), #1A5F6C);
+    color: white;
+    font-size: 16px;
+    font-weight: 900;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+    box-shadow: 0 4px 12px rgba(46,125,140,0.3);
+  }
+  .btn-generate:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(46,125,140,0.4); }
+
+  /* 出力セクション */
+  #output-section { display: none; }
+  .output-box {
+    background: #1A1A2E;
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .output-box pre {
+    color: #E8EDF8;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.85);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+  .copy-btn.copied { background: rgba(46,125,140,0.5); }
+
+  .next-step-box {
+    background: var(--green-light);
+    border: 1.5px solid #A8D5B8;
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .next-step-box h3 {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--green);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .next-step-box ol {
+    padding-left: 20px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 2.2;
+  }
+  .next-step-box a {
+    color: var(--indigo);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .next-step-box a:hover { text-decoration: underline; }
+
+  /* info */
+  .info-note {
+    background: var(--indigo-light);
+    border-left: 3px solid var(--indigo);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.8;
+    margin-top: 10px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; }
+    .exception-entry { grid-template-columns: 1fr 1fr; }
+    .exception-entry .remove-btn { grid-column: span 2; width: auto; border-radius: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">JLPT 学習支援ツール</div>
+  <h1>シラバス作成ヒアリングフォーム</h1>
+  <p>ボランティアが学習者の情報を入力すると<br>Claudeへの指示テキストが自動生成されます</p>
+</header>
+
+<!-- 進捗バー -->
+<div class="progress-bar">
+  <div class="prog-step active" id="prog-1" onclick="goTo(1)">
+    <div class="prog-num">1</div>
+    <div class="prog-label">学習者情報</div>
+  </div>
+  <div class="prog-sep">›</div>
+  <div class="prog-step" id="prog-2" onclick="goTo(2)">
+    <div class="prog-num">2</div>
+    <div class="prog-label">目標・レベル</div>
+  </div>
+  <div class="prog-sep">›</div>
+  <div class="prog-step" id="prog-3" onclick="goTo(3)">
+    <div class="prog-num">3</div>
+    <div class="prog-label">レッスン日程</div>
+  </div>
+  <div class="prog-sep">›</div>
+  <div class="prog-step" id="prog-4" onclick="goTo(4)">
+    <div class="prog-num">4</div>
+    <div class="prog-label">教材</div>
+  </div>
+  <div class="prog-sep">›</div>
+  <div class="prog-step" id="prog-5" onclick="goTo(5)">
+    <div class="prog-num">5</div>
+    <div class="prog-label">その他・生成</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- セクション1: 学習者情報 -->
+  <div class="section active" id="section-1">
+    <div class="section-header">
+      <div class="section-icon">👤</div>
+      <div>
+        <div class="section-title">学習者の基本情報</div>
+        <div class="section-desc">シラバス上の識別に使います（任意）</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>学習者のお名前（ニックネーム可）<span class="hint">任意</span></label>
+        <input type="text" id="learner-name" placeholder="例：キムさん">
+      </div>
+      <div class="field">
+        <label>担当ボランティア名<span class="hint">任意</span></label>
+        <input type="text" id="volunteer-name" placeholder="例：鈴木">
+      </div>
+      <div class="field">
+        <label>シラバス作成日</label>
+        <input type="date" id="created-date">
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-next" onclick="goTo(2)">次へ →</button>
+    </div>
+  </div>
+
+  <!-- セクション2: 目標・レベル -->
+  <div class="section" id="section-2">
+    <div class="section-header">
+      <div class="section-icon">🎯</div>
+      <div>
+        <div class="section-title">目標と現在のレベル</div>
+        <div class="section-desc">受験する級と今の日本語力を入力してください</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>目標レベル<span class="required">必須</span></label>
+        <div class="radio-group inline">
+          <label class="radio-item"><input type="radio" name="target-level" value="N5"> <span class="radio-box"></span><span class="radio-label">N5</span></label>
+          <label class="radio-item"><input type="radio" name="target-level" value="N4" checked> <span class="radio-box"></span><span class="radio-label">N4</span></label>
+          <label class="radio-item"><input type="radio" name="target-level" value="N3"> <span class="radio-box"></span><span class="radio-label">N3</span></label>
+          <label class="radio-item"><input type="radio" name="target-level" value="N2"> <span class="radio-box"></span><span class="radio-label">N2</span></label>
+          <label class="radio-item"><input type="radio" name="target-level" value="N1"> <span class="radio-box"></span><span class="radio-label">N1</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>試験の予定</label>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="exam-timing" value="next-july" checked> <span class="radio-box"></span><span class="radio-label">次の7月試験を受ける</span></label>
+          <label class="radio-item"><input type="radio" name="exam-timing" value="next-december"> <span class="radio-box"></span><span class="radio-label">次の12月試験を受ける</span></label>
+          <label class="radio-item"><input type="radio" name="exam-timing" value="undecided"> <span class="radio-box"></span><span class="radio-label">まだ決まっていない</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>現在の会話力<span class="required">必須</span></label>
+        <select id="speaking-level">
+          <option value="">-- 選んでください --</option>
+          <option value="ほとんど話せない（ひらがな・カタカナが読める程度）">ほとんど話せない（ひらがな・カタカナが読める程度）</option>
+          <option value="簡単なあいさつや自己紹介ができる（N5未満）">簡単なあいさつや自己紹介ができる（N5未満）</option>
+          <option value="日常的な簡単な会話ができる（N5相当）" selected>日常的な簡単な会話ができる（N5相当）</option>
+          <option value="日常会話はほぼできる（N4相当）">日常会話はほぼできる（N4相当）</option>
+          <option value="ある程度複雑な話題も話せる（N3相当）">ある程度複雑な話題も話せる（N3相当）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>漢字の状況<span class="required">必須</span></label>
+        <select id="kanji-level">
+          <option value="">-- 選んでください --</option>
+          <option value="漢字はほとんど読めない" selected>漢字はほとんど読めない</option>
+          <option value="N5レベルの漢字（約100字）は読める">N5レベルの漢字（約100字）は読める</option>
+          <option value="N4レベルの漢字（約300字）は読める">N4レベルの漢字（約300字）は読める</option>
+          <option value="漢字圏出身でほぼ読める（書くのは苦手）">漢字圏出身でほぼ読める（書くのは苦手）</option>
+          <option value="漢字圏出身でよく読み書きできる">漢字圏出身でよく読み書きできる</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>文型・語彙の学習状況</label>
+        <select id="grammar-level">
+          <option value="">-- 選んでください --</option>
+          <option value="体系的に学習したことがない（感覚で話している）" selected>体系的に学習したことがない（感覚で話している）</option>
+          <option value="N5レベルの文型は学習済み">N5レベルの文型は学習済み</option>
+          <option value="N4レベルの文型も一部学習済み">N4レベルの文型も一部学習済み</option>
+          <option value="教科書を一冊終えたことがある">教科書を一冊終えたことがある</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>特記事項<span class="hint">苦手な分野・得意な分野など</span></label>
+        <textarea id="level-notes" placeholder="例：聴解は得意だが、読解が苦手。ひらがなの読み書きは問題ない。"></textarea>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(1)">← 戻る</button>
+      <button class="btn-next" onclick="goTo(3)">次へ →</button>
+    </div>
+  </div>
+
+  <!-- セクション3: レッスン日程 -->
+  <div class="section" id="section-3">
+    <div class="section-header">
+      <div class="section-icon">📅</div>
+      <div>
+        <div class="section-title">レッスン日程</div>
+        <div class="section-desc">通常の曜日・頻度と、例外がある期間を入力してください</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>レッスン開始月<span class="required">必須</span></label>
+        <input type="month" id="start-month" value="2026-05">
+      </div>
+      <div class="field">
+        <label>1回あたりのレッスン時間</label>
+        <div class="radio-group inline">
+          <label class="radio-item"><input type="radio" name="lesson-duration" value="45分"> <span class="radio-box"></span><span class="radio-label">45分</span></label>
+          <label class="radio-item"><input type="radio" name="lesson-duration" value="60分"> <span class="radio-box"></span><span class="radio-label">60分</span></label>
+          <label class="radio-item"><input type="radio" name="lesson-duration" value="90分" checked> <span class="radio-box"></span><span class="radio-label">90分</span></label>
+          <label class="radio-item"><input type="radio" name="lesson-duration" value="120分"> <span class="radio-box"></span><span class="radio-label">120分</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>通常のレッスン日程<span class="required">必須</span></label>
+        <div class="info-note">「＋日程を追加」で複数の曜日パターンを設定できます（例：木曜＋土曜）</div>
+      </div>
+      <div id="schedules-container"></div>
+      <button class="add-btn" onclick="addSchedule()">＋ 日程を追加</button>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>例外期間<span class="hint">通常と異なる月・期間があれば追加</span></label>
+        <div class="info-note">例：8月は毎週土曜に個人レッスン / 年末年始はレッスンなし</div>
+      </div>
+      <div id="exceptions-container"></div>
+      <button class="add-btn" onclick="addException()">＋ 例外期間を追加</button>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(2)">← 戻る</button>
+      <button class="btn-next" onclick="goTo(4)">次へ →</button>
+    </div>
+  </div>
+
+  <!-- セクション4: 教材 -->
+  <div class="section" id="section-4">
+    <div class="section-header">
+      <div class="section-icon">📚</div>
+      <div>
+        <div class="section-title">使用教材</div>
+        <div class="section-desc">メインテキストと教材の使い方を入力してください</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>メイン教材名<span class="required">必須</span></label>
+        <select id="main-textbook" onchange="toggleOtherTextbook()">
+          <option value="">-- 選んでください --</option>
+          <option value="TRY! 日本語能力試験 N5（アスク出版）">TRY! N5（アスク出版）</option>
+          <option value="TRY! 日本語能力試験 N4（アスク出版）" selected>TRY! N4（アスク出版）</option>
+          <option value="TRY! 日本語能力試験 N3（アスク出版）">TRY! N3（アスク出版）</option>
+          <option value="TRY! 日本語能力試験 N2（アスク出版）">TRY! N2（アスク出版）</option>
+          <option value="みんなの日本語 初級I（スリーエーネットワーク）">みんなの日本語 初級I</option>
+          <option value="みんなの日本語 初級II（スリーエーネットワーク）">みんなの日本語 初級II</option>
+          <option value="日本語総まとめ N4（アスク出版）">日本語総まとめ N4</option>
+          <option value="other">その他（直接入力）</option>
+        </select>
+        <input type="text" id="other-textbook" placeholder="教材名を入力してください" style="display:none; margin-top:8px;">
+      </div>
+      <div class="field">
+        <label>サブ教材<span class="hint">任意</span></label>
+        <input type="text" id="sub-textbook" placeholder="例：日本語総まとめ N4（語彙・漢字用）">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>教材の目次・章構成</label>
+        <div class="info-note">章タイトルと文型番号がわかる情報を貼り付けてください。目次の画像はClaudeに直接共有できます。</div>
+        <textarea id="toc-text" style="min-height:120px; margin-top:8px;" placeholder="例：&#10;第2章 おかし作り(1)(2)：文型1〜12&#10;第3章 けっこん式(1)(2)：文型13〜21&#10;（目次の画像はClaudeに直接共有してください）"></textarea>
+      </div>
+      <div class="field">
+        <label>スキップする章・項目<span class="hint">任意</span></label>
+        <textarea id="skip-chapters" placeholder="例：第1章「あいさつの言葉」はスキップ"></textarea>
+      </div>
+      <div class="field">
+        <label>「まとめの問題」の扱い</label>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="matome" value="自習課題とし、レッスン内では質問対応のみ" checked> <span class="radio-box"></span><span class="radio-label">自習課題（レッスンでは質問対応のみ）</span></label>
+          <label class="radio-item"><input type="radio" name="matome" value="レッスン内で一緒に取り組む"> <span class="radio-box"></span><span class="radio-label">レッスン内で一緒に取り組む</span></label>
+          <label class="radio-item"><input type="radio" name="matome" value="教材にまとめの問題はない"> <span class="radio-box"></span><span class="radio-label">教材にまとめの問題はない</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(3)">← 戻る</button>
+      <button class="btn-next" onclick="goTo(5)">次へ →</button>
+    </div>
+  </div>
+
+  <!-- セクション5: その他・生成 -->
+  <div class="section" id="section-5">
+    <div class="section-header">
+      <div class="section-icon">✅</div>
+      <div>
+        <div class="section-title">その他の条件・生成</div>
+        <div class="section-desc">特別な事情があれば記入し、テキストを生成してください</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>出力形式（必要なものを選んでください）</label>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" id="out-docx" checked> <span class="check-box"></span><span class="check-label">Wordシラバス（.docx）― 支援者・学習者への配布用</span></label>
+          <label class="check-item"><input type="checkbox" id="out-html" checked> <span class="check-box"></span><span class="check-label">やさしい日本語HTML ― 学習者本人への説明用</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>その他の条件・要望<span class="hint">任意</span></label>
+        <textarea id="other-notes" placeholder="例：&#10;・祝日はレッスンなし&#10;・10月以降は読解を強化したい&#10;・やさしい日本語HTMLにはルビを必ずつけてほしい"></textarea>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(4)">← 戻る</button>
+      <button class="btn-generate" onclick="generate()">✨ Claude用テキストを生成</button>
+    </div>
+  </div>
+
+  <!-- 出力セクション -->
+  <div id="output-section">
+    <div class="section-header" style="margin-top:32px;">
+      <div class="section-icon" style="background:var(--teal);">📋</div>
+      <div>
+        <div class="section-title" style="color:var(--teal);">生成完了！</div>
+        <div class="section-desc">以下のテキストをコピーしてClaudeに貼り付けてください</div>
+      </div>
+    </div>
+
+    <div class="output-box">
+      <button class="copy-btn" onclick="copyOutput()">コピー</button>
+      <pre id="output-text"></pre>
+    </div>
+
+    <div class="next-step-box">
+      <h3>📌 次のステップ</h3>
+      <ol>
+        <li>上のテキストを<strong>コピー</strong>します</li>
+        <li><a href="https://claude.ai" target="_blank">Claude.ai</a> を開き、新しい会話を始めます</li>
+        <li>コピーしたテキストを<strong>貼り付けて送信</strong>します</li>
+        <li>教材の目次画像がある場合は<strong>画像も一緒に送信</strong>してください</li>
+        <li>Claudeが日程の計算・章の配分・Wordファイルの生成を行います</li>
+      </ol>
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn-back" onclick="goTo(1); document.getElementById('output-section').style.display='none';" style="margin:0 auto;">最初からやり直す</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ===== 初期化 =====
+let currentSection = 1;
+let scheduleCount = 0;
+let exceptionCount = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('created-date').value = new Date().toISOString().split('T')[0];
+  addSchedule(); // 最初の日程を追加
+});
+
+// ===== ナビゲーション =====
+function goTo(n) {
+  document.getElementById(`section-${currentSection}`).classList.remove('active');
+  document.getElementById(`prog-${currentSection}`).classList.remove('active');
+  document.getElementById(`prog-${currentSection}`).classList.add('done');
+
+  currentSection = n;
+  document.getElementById(`section-${n}`).classList.add('active');
+  document.getElementById(`prog-${n}`).classList.remove('done');
+  document.getElementById(`prog-${n}`).classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 日程追加 =====
+const DAY_NAMES = ['月', '火', '水', '木', '金', '土', '日'];
+const WEEK_OPTS = [
+  { v: 'every', l: '毎週' },
+  { v: '1st', l: '第1' },
+  { v: '2nd', l: '第2' },
+  { v: '3rd', l: '第3' },
+  { v: '4th', l: '第4' },
+  { v: '2nd4th', l: '第2・第4' },
+  { v: '1st3rd', l: '第1・第3' },
+  { v: 'except5th', l: '毎週（第5除く）' },
+];
+
+function addSchedule() {
+  scheduleCount++;
+  const id = scheduleCount;
+  const div = document.createElement('div');
+  div.className = 'schedule-entry';
+  div.id = `sched-${id}`;
+  div.innerHTML = `
+    <div class="entry-title">日程 ${id}</div>
+    ${id > 1 ? `<button class="remove-btn" onclick="removeEntry('sched-${id}')">×</button>` : ''}
+    <div class="field">
+      <label style="font-size:13px; font-weight:500;">曜日</label>
+      <div class="day-picker" id="days-${id}">
+        ${DAY_NAMES.map((d, i) => `<button type="button" class="day-btn" data-day="${d}" onclick="toggleDay(this, ${id})">${d}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label style="font-size:13px; font-weight:500;">頻度</label>
+      <select id="week-${id}">
+        ${WEEK_OPTS.map(o => `<option value="${o.l}"${o.v==='every'?' selected':''}>${o.l}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label style="font-size:13px; font-weight:500;">備考<span style="font-weight:400; color:#555; margin-left:6px; font-size:12px;">任意</span></label>
+      <input type="text" id="sched-note-${id}" placeholder="例：木曜は第5週を除く">
+    </div>
+  `;
+  document.getElementById('schedules-container').appendChild(div);
+}
+
+function toggleDay(btn, id) {
+  btn.classList.toggle('selected');
+}
+
+function getScheduleText() {
+  const entries = document.querySelectorAll('.schedule-entry');
+  const lines = [];
+  entries.forEach(entry => {
+    const id = entry.id.replace('sched-', '');
+    const days = [...entry.querySelectorAll('.day-btn.selected')].map(b => b.dataset.day);
+    const week = document.getElementById(`week-${id}`)?.value || '毎週';
+    const note = document.getElementById(`sched-note-${id}`)?.value || '';
+    if (days.length > 0) {
+      lines.push(`  - ${week}${days.join('・')}曜日${note ? '（' + note + '）' : ''}`);
+    }
+  });
+  return lines.join('\n') || '  - （未設定）';
+}
+
+// ===== 例外追加 =====
+function addException() {
+  exceptionCount++;
+  const id = exceptionCount;
+  const div = document.createElement('div');
+  div.className = 'exception-entry';
+  div.id = `exc-${id}`;
+  div.innerHTML = `
+    <input type="text" placeholder="期間（例：8月、年末年始）" id="exc-period-${id}">
+    <input type="text" placeholder="内容（例：毎週土曜に個人レッスン）" id="exc-content-${id}">
+    <button class="remove-btn" onclick="removeEntry('exc-${id}')" style="position:static;">×</button>
+  `;
+  document.getElementById('exceptions-container').appendChild(div);
+}
+
+function removeEntry(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function getExceptionText() {
+  const entries = document.querySelectorAll('.exception-entry');
+  const lines = [];
+  entries.forEach(entry => {
+    const id = entry.id.replace('exc-', '');
+    const period = document.getElementById(`exc-period-${id}`)?.value || '';
+    const content = document.getElementById(`exc-content-${id}`)?.value || '';
+    if (period || content) {
+      lines.push(`  - ${period}：${content}`);
+    }
+  });
+  return lines.length > 0 ? lines.join('\n') : '  なし';
+}
+
+function toggleOtherTextbook() {
+  const sel = document.getElementById('main-textbook').value;
+  document.getElementById('other-textbook').style.display = sel === 'other' ? 'block' : 'none';
+}
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+// ===== 生成 =====
+function generate() {
+  const learnerName = getVal('learner-name') || '（未入力）';
+  const volunteerName = getVal('volunteer-name') || '（未入力）';
+  const createdDate = getVal('created-date') || '（未入力）';
+  const targetLevel = getRadio('target-level');
+  const examTiming = {
+    'next-july': '次の7月試験',
+    'next-december': '次の12月試験',
+    'undecided': '未定'
+  }[getRadio('exam-timing')] || '未定';
+  const speakingLevel = getVal('speaking-level') || '（未選択）';
+  const kanjiLevel = getVal('kanji-level') || '（未選択）';
+  const grammarLevel = getVal('grammar-level') || '（未選択）';
+  const levelNotes = getVal('level-notes');
+  const startMonth = getVal('start-month').replace('-', '年') + '月';
+  const duration = getRadio('lesson-duration');
+  const scheduleText = getScheduleText();
+  const exceptionText = getExceptionText();
+
+  let textbook = getVal('main-textbook');
+  if (textbook === 'other') textbook = getVal('other-textbook') || '（未入力）';
+  const subTextbook = getVal('sub-textbook');
+  const tocText = getVal('toc-text');
+  const skipChapters = getVal('skip-chapters');
+  const matome = getRadio('matome');
+  const otherNotes = getVal('other-notes');
+
+  const outDocx = document.getElementById('out-docx').checked;
+  const outHtml = document.getElementById('out-html').checked;
+  const outputs = [outDocx && 'Wordシラバス（.docx）', outHtml && 'やさしい日本語HTML'].filter(Boolean).join('・') || '（未選択）';
+
+  const text = `# JLPT シラバス作成依頼
+作成日：${createdDate}　担当：${volunteerName}　学習者：${learnerName}
+
+## 学習者の情報
+
+### 目標と試験
+- 目標レベル：${targetLevel}
+- 受験予定：${examTiming}
+
+### 現在のレベル
+- 会話力：${speakingLevel}
+- 漢字：${kanjiLevel}
+- 文型・語彙：${grammarLevel}
+${levelNotes ? `- 特記事項：${levelNotes}` : ''}
+
+## レッスン日程
+
+- 開始月：${startMonth}
+- 1回あたりの時間：${duration}
+- 通常の日程：
+${scheduleText}
+- 例外期間：
+${exceptionText}
+
+## 使用教材
+
+- メイン教材：${textbook}
+${subTextbook ? `- サブ教材：${subTextbook}` : ''}
+${tocText ? `- 目次・章構成：\n${tocText.split('\n').map(l => '  ' + l).join('\n')}` : '- 目次：※画像で別途共有します'}
+${skipChapters ? `- スキップする章：${skipChapters}` : ''}
+- まとめの問題の扱い：${matome}
+
+## その他の条件
+${otherNotes || 'なし'}
+
+## 出力形式
+${outputs}
+
+---
+
+以上の情報をもとに、JLPTシラバスを作成してください。
+手順は次のとおりです：
+
+1. JLPT ${targetLevel} の試験日程をWeb検索で確認し、${examTiming}の具体的な日付を調べてください。
+2. ${targetLevel} の出題範囲（文型数・漢字数・語彙数）と、現在レベルからの必要学習時間を調べてください。
+3. 上記の日程ルールをもとに、開始月から試験前週までの全レッスン日を計算し、月別・合計の回数を出してください。
+4. 4フェーズのカリキュラム設計（インプット→集中強化→演習整理→総仕上げ）を行い、教材の章を各レッスンに割り当ててください。
+5. 学習時間の目安（一般目安 vs このカリキュラム）と自習内容の一覧を整理してください。
+6. ${outDocx ? 'A4縦のWordシラバス（.docx）を生成してください。' : ''}${outHtml ? 'やさしい日本語・ルビ付きのHTML説明ページを生成してください（ルビはcolor:inherit）。' : ''}
+${tocText ? '' : '※教材の目次は画像で別途共有します。画像を受け取ったら章の配分を行ってください。'}`;
+
+  document.getElementById('output-text').textContent = text;
+  document.getElementById('output-section').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('output-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function copyOutput() {
+  const text = document.getElementById('output-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ コピーしました';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'コピー';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
